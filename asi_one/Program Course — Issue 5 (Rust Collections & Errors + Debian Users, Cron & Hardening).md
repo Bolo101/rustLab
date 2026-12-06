@@ -176,14 +176,62 @@ fn main() {
         *counts.entry(word).or_insert(0) += 1;
     }
 
-    let mut v: Vec<_> = counts.into_iter().collect();
-    v.sort_by(|a, b| b.1.cmp(&a.1));
+    let mut v: Vec<_> = counts.into_iter().collect(); //into_iter() consumes collections contrary to iter()
+    v.sort_by(|a, b| b.1.cmp(&a.1)); // 
     for (word, n) in v.iter().take(3) {
         println!("{n:5}  {word}");
     }
 }
 ```
 `env::args().nth(1)` returns an `Option` — `expect` is our friendly crash for a missing argument. `sort_by` with `b.1.cmp(&a.1)` sorts descending by count.
+
+# Rust `sort_by` cheatsheet
+
+**The rule (never changes):**
+The closure answers: *"should `a` go before `b`?"*
+
+| Returns | Meaning |
+|---|---|
+| `Less` | `a` goes **before** `b` |
+| `Greater` | `a` goes **after** `b` |
+| `Equal` | don't care |
+
+These statements are fixed for a and be wether we do b.cmp(&a) or a.cmp(&b)
+
+**`x.cmp(&y)`** returns `Less` when `x < y`.
+
+## Ascending
+
+```rust
+v.sort_by(|a, b| a.cmp(b));
+```
+`Less` when `a < b` → small `a` goes first.
+
+## Descending
+
+```rust
+v.sort_by(|a, b| b.cmp(a));
+```
+`Less` when `b < a` (i.e. `a` is bigger) → big `a` goes first.
+
+## Example: `a = 5`, `b = 3`
+
+| Closure | Result | Sort's reading | Order |
+|---|---|---|---|
+| `a.cmp(b)` | `Greater` | `a` after `b` | 3, 5 |
+| `b.cmp(a)` | `Less` | `a` before `b` | 5, 3 |
+
+## Memory trick
+
+The sort always reads `Less` as "**a** first".
+Swapping the operands in `cmp` only changes **when** `Less` is returned.
+
+## Equivalents
+
+```rust
+v.sort_by(|a, b| a.cmp(b).reverse());
+v.sort_by_key(|x| std::cmp::Reverse(*x));
+```
 
 </details>
 
